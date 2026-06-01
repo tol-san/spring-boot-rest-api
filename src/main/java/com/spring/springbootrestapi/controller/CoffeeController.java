@@ -2,8 +2,12 @@ package com.spring.springbootrestapi.controller;
 
 import com.spring.springbootrestapi.domain.Coffee;
 import com.spring.springbootrestapi.dto.CoffeeResponse;
+import com.spring.springbootrestapi.dto.CreateCoffeeRequest;
+import com.spring.springbootrestapi.repository.CoffeeRepository;
 import com.spring.springbootrestapi.service.CoffeeService;
+import jakarta.validation.Valid;
 import org.apache.coyote.Response;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,5 +44,15 @@ public class CoffeeController {
     ){
         List<CoffeeResponse> results = coffeeService.searchCoffees(name, price);
         return ResponseEntity.ok(results);
+    }
+
+    @PostMapping()
+    public ResponseEntity<CoffeeResponse> addCoffee(
+            @Valid @RequestBody CreateCoffeeRequest request
+            ){
+        var coffee = coffeeService.createCoffee(request);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(coffee);
     }
 }
