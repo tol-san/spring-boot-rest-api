@@ -3,6 +3,7 @@ package com.spring.springbootrestapi.controller;
 import com.spring.springbootrestapi.domain.Coffee;
 import com.spring.springbootrestapi.dto.CoffeeResponse;
 import com.spring.springbootrestapi.dto.CreateCoffeeRequest;
+import com.spring.springbootrestapi.dto.UpdateCoffeeRequest;
 import com.spring.springbootrestapi.repository.CoffeeRepository;
 import com.spring.springbootrestapi.service.CoffeeService;
 import jakarta.validation.Valid;
@@ -54,5 +55,18 @@ public class CoffeeController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(coffee);
+    }
+    @PutMapping("/{id}")
+    public CoffeeResponse updateCoffeeById(
+            @PathVariable Integer id,
+            @Valid @RequestBody UpdateCoffeeRequest request
+            ) {
+        return coffeeService.updateCoffeeById(id, request);
+    }
+
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{id}")
+    public void deleteCoffeeById(@PathVariable Integer id){
+        coffeeService.deleteCoffeeById(id);
     }
 }

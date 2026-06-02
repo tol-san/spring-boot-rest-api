@@ -19,6 +19,7 @@ public class CoffeeRepository {
         coffees.add(coffee1);
         coffees.add(coffee2);
         coffees.add(coffee3);
+        coffees.add(coffee4);
     }
 
     public List<Coffee> getBeanCoffee() {

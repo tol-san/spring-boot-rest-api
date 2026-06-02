@@ -1,38 +1,54 @@
 package com.spring.springbootrestapi.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 
 @Slf4j
 @RestControllerAdvice
 public class AppException {
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<?> handleServiceException(
+            ResponseStatusException e
+    ) {
+        ErrorResponse<?> errorResponse = ErrorResponse.builder()
+                .status(false)
+                .code(e.getStatusCode().value())
+                .message("Service exception")
+                .errors(e.getReason())
+                .build();
+
+        return ResponseEntity.status(e.getStatusCode()).body(errorResponse);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handleValidationException(MethodArgumentNotValidException exception) {
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse<?> handleValidationException(MethodArgumentNotValidException exception) {
 
        log.error("Validation failed");
 
-        Map<String, Object> response = new HashMap<>();
-
-        List<Map<String, String>> errors = new ArrayList<>();
-
-        for (FieldError error : exception.getBindingResult().getFieldErrors()) {
-            Map<String, String> fieldError = new HashMap<>();
-            fieldError.put("field", error.getField());
-            fieldError.put("message", error.getDefaultMessage());
-
-            errors.add(fieldError);
-        }
-        response.put("status", false);
-        response.put("code", 400);
-        response.put("message", "Validation failed");
-        response.put("errors", errors);
-
-        return ResponseEntity.badRequest().body(response);
+        List<FieldErrorResponse> fields = new ArrayList<>();
+        exception.getFieldErrors()
+                .forEach(fiedlError -> {
+                    FieldErrorResponse field = FieldErrorResponse.builder()
+                            .field(fiedlError.getField())
+                            .message(fiedlError.getDefaultMessage())
+                            .build();
+                    fields.add(field);
+                });
+        return ErrorResponse.builder()
+                .status(false)
+                .code(400)
+                .message("Validation Error")
+                .errors(fields)
+                .build();
     }
 }
